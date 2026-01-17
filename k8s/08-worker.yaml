@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-worker
+  namespace: dify-system
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: dify-worker
+  template:
+    metadata:
+      labels:
+        app: dify-worker
+    spec:
+      containers:
+      - name: worker
+        image: dify-worker:latest
+        imagePullPolicy: Never
+        envFrom:
+        - configMapRef:
+            name: dify-config
+        env:
+        - name: DATABASE_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: database-password
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: redis-password
+        - name: WEAVIATE_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: weaviate-api-key
+        - name: SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: dify-secret
+              key: secret-key
+        - name: CELERY_BROKER_URL
+          value: redis://:difyai123456@dify-redis:6379/1
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "2Gi"
+            cpu: "1000m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-worker
+  namespace: dify-system
+spec:
+  selector:
+    app: dify-worker
+  ports:
+  - port: 5001
+    targetPort: 5001
+    name: worker
+  type: ClusterIP

@@ -1,0 +1,13 @@
+FROM langgenius/dify-worker:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Worker Service - Background task processor"
+
+WORKDIR /app
+
+COPY api/ /app/api/
+COPY api/requirements.txt /app/
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+CMD ["celery", "-A", "app.celery", "worker", "--loglevel=info"]

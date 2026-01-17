@@ -1,0 +1,20 @@
+FROM uos1050eu2_python3.12.7:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Infrastructure Services - Offline version"
+
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=difyai123456
+ENV POSTGRES_DB=dify
+ENV REDIS_PASSWORD=difyai123456
+
+COPY offline/packages/docker/ /tmp/docker-images/
+
+RUN for image in /tmp/docker-images/*.tar; do \
+        docker load -i "$image"; \
+    done && \
+    rm -rf /tmp/docker-images
+
+EXPOSE 5432 6379 8080 80 3128 8194
+
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

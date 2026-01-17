@@ -1,0 +1,18 @@
+FROM node:18-alpine
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Web Service - Offline version"
+
+WORKDIR /app
+
+COPY offline/packages/node/node_modules.tar.gz /tmp/
+COPY dify/web/ /app/web/
+
+RUN cd /app/web && \
+    tar -xzf /tmp/node_modules.tar.gz && \
+    npm run build && \
+    rm -rf /tmp/node_modules.tar.gz node_modules
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]

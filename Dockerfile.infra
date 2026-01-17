@@ -1,0 +1,13 @@
+FROM langgenius/dify-infra:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Infrastructure Services - Database, Cache, Vector DB, Proxy"
+
+ENV POSTGRES_USER=postgres
+ENV POSTGRES_PASSWORD=difyai123456
+ENV POSTGRES_DB=dify
+ENV REDIS_PASSWORD=difyai123456
+
+EXPOSE 5432 6379 8080 80 3128 8194
+
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]

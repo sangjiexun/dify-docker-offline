@@ -1,0 +1,15 @@
+FROM uos1050eu2_python3.12.7:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Worker Service - Offline version"
+
+WORKDIR /app
+
+COPY offline/packages/python/ /tmp/python-packages/
+COPY dify/api/ /app/api/
+COPY dify/api/requirements.txt /app/
+
+RUN pip install --no-index --find-links=/tmp/python-packages/ -r /app/requirements.txt && \
+    rm -rf /tmp/python-packages
+
+CMD ["celery", "-A", "app.celery", "worker", "--loglevel=info"]

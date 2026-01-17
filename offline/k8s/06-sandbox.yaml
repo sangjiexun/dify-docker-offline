@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dify-sandbox
+  namespace: dify-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dify-sandbox
+  template:
+    metadata:
+      labels:
+        app: dify-sandbox
+    spec:
+      containers:
+      - name: sandbox
+        image: langgenius/dify-sandbox:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8194
+          name: sandbox
+        env:
+        - name: API_KEY
+          value: sk-sandbox
+        - name: GIN_MODE
+          value: release
+        - name: ENABLE_NETWORK
+          value: "true"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dify-sandbox
+  namespace: dify-system
+spec:
+  selector:
+    app: dify-sandbox
+  ports:
+  - port: 8194
+    targetPort: 8194
+    name: sandbox

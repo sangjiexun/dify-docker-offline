@@ -1,0 +1,15 @@
+FROM langgenius/dify-api:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify API Service - Core API backend"
+
+WORKDIR /app
+
+COPY api/ /app/api/
+COPY api/requirements.txt /app/
+
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 5001
+
+CMD ["flask", "run", "--host", "0.0.0.0", "--port", "5001"]

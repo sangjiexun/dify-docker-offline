@@ -1,0 +1,14 @@
+FROM langgenius/dify-web:latest
+
+LABEL maintainer="dify-docker"
+LABEL description="Dify Web Service - Frontend web interface"
+
+WORKDIR /app
+
+COPY web/ /app/web/
+
+RUN cd web && npm install && npm run build
+
+EXPOSE 3000
+
+CMD ["npm", "run", "start"]
